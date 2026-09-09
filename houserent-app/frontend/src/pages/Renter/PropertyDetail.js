@@ -8,7 +8,7 @@ const PropertyDetail = () => {
   const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const [property, setProperty] = useState(null);
-  const [form, setForm] = useState({ fullName: "", phone: "", message: "", preferredMoveInDate: "" });
+  const [form, setForm] = useState({ message: "", preferredMoveInDate: "" });
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,7 +32,15 @@ const PropertyDetail = () => {
     }
 
     try {
-      await createBooking({ propertyId: id, ...form });
+      const payload = {
+        propertyId: id,
+        fullName: user?.name || "",
+        phone: user?.phone || "",
+        message: form.message,
+        preferredMoveInDate: form.preferredMoveInDate,
+      };
+
+      await createBooking(payload);
       setSubmitted(true);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to submit request");
@@ -72,16 +80,6 @@ const PropertyDetail = () => {
             ) : (
               <form onSubmit={handleSubmit}>
                 {error && <div className="alert alert-danger">{error}</div>}
-                <div className="mb-2">
-                  <label className="form-label">Full Name</label>
-                  <input className="form-control" name="fullName" required
-                    value={form.fullName} onChange={handleChange} />
-                </div>
-                <div className="mb-2">
-                  <label className="form-label">Phone</label>
-                  <input className="form-control" name="phone" required
-                    value={form.phone} onChange={handleChange} />
-                </div>
                 <div className="mb-2">
                   <label className="form-label">Preferred Move-in Date</label>
                   <input type="date" className="form-control" name="preferredMoveInDate"
